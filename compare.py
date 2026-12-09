@@ -14,10 +14,11 @@ from environment import CustomEnv
 
 
 MODELS = (
-    ("balanced", "ppo_galaga_balanced_986080_steps.zip", "training-v4.log"),
-    ("offense", "ppo_galaga_offense_v1.zip", "training-offense-1m.log"),
-    ("defense", "ppo_galaga_defense_v1.zip", "training-defense-1m.log"),
-    ("greedy", "ppo_galaga_greedy_v1.zip", "training-greedy-1m.log"),
+    ("balanced", "balanced", "ppo_galaga_balanced_986080_steps.zip", "training-v4.log"),
+    ("offense", "offense", "ppo_galaga_offense_1001472_steps.zip", "training-offense-1m.log"),
+    ("defense", "defense", "ppo_galaga_defense_1001472_steps.zip", "training-defense-1m.log"),
+    ("greedy", "greedy", "ppo_galaga_greedy_1001472_steps.zip", "training-greedy-1m.log"),
+    ("balanced-5.34m", "balanced", "ppo_galaga_balanced_5336400_steps.zip", "training-balanced-3m-more.log"),
 )
 
 
@@ -47,21 +48,22 @@ def play_game(model, preset):
 
 
 def main():
-    for _, archive, _ in MODELS:
-        if not (ROOT / archive).is_file():
-            raise FileNotFoundError(ROOT / archive)
+    models_dir = ROOT / "models"
+    for _, _, archive, _ in MODELS:
+        if not (models_dir / archive).is_file():
+            raise FileNotFoundError(models_dir / archive)
 
     torch.set_num_threads(1)
     results = []
-    for preset, archive, log in MODELS:
-        print(f"Playing {preset} ({archive})", flush=True)
-        model = PPO.load(ROOT / archive, device="cpu")
+    for label, preset, archive, log in MODELS:
+        print(f"Playing {label} ({archive})", flush=True)
+        model = PPO.load(models_dir / archive, device="cpu")
         score, steps, reward = play_game(model, preset)
         print(f"  Score {score:,}, survived {steps:,} steps, game reward {reward:.2f}", flush=True)
-        results.append((preset, score, steps, model.num_timesteps, reward, final_training_reward(ROOT / log)))
+        results.append((label, score, steps, model.num_timesteps, reward, final_training_reward(ROOT / log)))
 
     header = (
-        f"{'Model':<10} {'Score':>8} {'Steps survived':>15} {'Training steps':>15}"
+        f"{'Model':<14} {'Score':>8} {'Steps survived':>15} {'Training steps':>15}"
         f" {'Game reward':>12} {'Final mean training reward':>26}"
     )
     lines = [
@@ -73,11 +75,11 @@ def main():
         header,
         "-" * len(header),
     ]
-    for preset, score, steps, training_steps, reward, training_reward in sorted(
+    for label, score, steps, training_steps, reward, training_reward in sorted(
         results, key=lambda result: result[1], reverse=True
     ):
         lines.append(
-            f"{preset:<10} {score:>8,} {steps:>15,} {training_steps:>15,}"
+            f"{label:<14} {score:>8,} {steps:>15,} {training_steps:>15,}"
             f" {reward:>12.2f} {training_reward:>26}"
         )
 

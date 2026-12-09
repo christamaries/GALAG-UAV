@@ -5,6 +5,7 @@ Reward formulas differ by preset. Compare models by game score and steps survive
 
 Model         Score  Steps survived  Training steps  Game reward Final mean training reward
 -------------------------------------------------------------------------------------------
+balanced-fin  12,280          1,667       5,336,400        21.80                       14.3
 balanced      5,300             974       1,001,472         5.45                       5.01
 greedy        3,180             462       1,001,472         6.36                        8.9
 offense       2,850           1,034       1,001,472         4.72                       13.7
