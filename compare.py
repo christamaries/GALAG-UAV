@@ -13,13 +13,13 @@ sys.path.insert(0, str(ROOT / "Training"))
 from environment import CustomEnv
 
 
-MODELS = (
-    ("balanced", "balanced", "ppo_galaga_balanced_986080_steps.zip", "training-v4.log"),
-    ("offense", "offense", "ppo_galaga_offense_1001472_steps.zip", "training-offense-1m.log"),
-    ("defense", "defense", "ppo_galaga_defense_1001472_steps.zip", "training-defense-1m.log"),
-    ("greedy", "greedy", "ppo_galaga_greedy_1001472_steps.zip", "training-greedy-1m.log"),
-    ("balanced-5.34m", "balanced", "ppo_galaga_balanced_5336400_steps.zip", "training-balanced-3m-more.log"),
-)
+MODELS = {
+    "balanced-1m": ("balanced", "balanced", "ppo_galaga_balanced_986080_steps.zip", "training-v4.log"),
+    "offense-1m": ("offense", "offense", "ppo_galaga_offense_1001472_steps.zip", "training-offense-1m.log"),
+    "defense-1m": ("defense", "defense", "ppo_galaga_defense_1001472_steps.zip", "training-defense-1m.log"),
+    "greedy-1m": ("greedy", "greedy", "ppo_galaga_greedy_1001472_steps.zip", "training-greedy-1m.log"),
+    "balanced-5m": ("balanced-5.34m", "balanced", "ppo_galaga_balanced_5336400_steps.zip", "training-balanced-3m-more.log"),
+}
 
 
 def final_training_reward(log_path):
@@ -49,13 +49,13 @@ def play_game(model, preset):
 
 def main():
     models_dir = ROOT / "models"
-    for _, _, archive, _ in MODELS:
+    for _, _, archive, _ in MODELS.values():
         if not (models_dir / archive).is_file():
             raise FileNotFoundError(models_dir / archive)
 
     torch.set_num_threads(1)
     results = []
-    for label, preset, archive, log in MODELS:
+    for label, preset, archive, log in MODELS.values():
         print(f"Playing {label} ({archive})", flush=True)
         model = PPO.load(models_dir / archive, device="cpu")
         score, steps, reward = play_game(model, preset)

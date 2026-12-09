@@ -1,3 +1,5 @@
+import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -5,14 +7,14 @@ import time
 from pathlib import Path
 
 
-# Configure these paths for your system.
 ROOT = Path(__file__).resolve().parent.parent
 
 if sys.platform == "win32":
-    MAME = str(ROOT / "MAME/mame.exe")
+    default_mame = str(ROOT / "MAME/mame.exe")
 else:
-    MAME = "/opt/homebrew/bin/mame"
+    default_mame = shutil.which("mame") or "/opt/homebrew/bin/mame"
 
+MAME = os.environ.get("MAME_EXECUTABLE", default_mame)
 ROMS = str(ROOT / "MAME/roms")
 BRIDGE = ROOT / "MAME/Emulator-Connection/bridge.lua"
 
